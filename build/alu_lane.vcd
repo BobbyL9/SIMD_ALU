@@ -1,0 +1,65 @@
+$date
+	Thu Mar 12 12:37:01 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module alu_lane_tb $end
+$var wire 32 ! result [31:0] $end
+$var wire 1 " cmp_flag $end
+$var parameter 32 # DATA_WIDTH $end
+$var parameter 32 $ IMM_W $end
+$var parameter 32 % OPCODE_W $end
+$var reg 12 & imm [11:0] $end
+$var reg 5 ' opcode [4:0] $end
+$var reg 32 ( src_a [31:0] $end
+$var reg 32 ) src_b [31:0] $end
+$scope module dut $end
+$var wire 12 * imm [11:0] $end
+$var wire 5 + opcode [4:0] $end
+$var wire 32 , src_a [31:0] $end
+$var wire 32 - src_b [31:0] $end
+$var wire 64 . mul_product [63:0] $end
+$var wire 32 / imm_sext [31:0] $end
+$var parameter 32 0 DATA_WIDTH $end
+$var parameter 32 1 IMM_W $end
+$var parameter 32 2 OPCODE_W $end
+$var reg 1 " cmp_flag $end
+$var reg 32 3 result [31:0] $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+b101 2
+b1100 1
+b100000 0
+b101 %
+b1100 $
+b100000 #
+$end
+#0
+$dumpvars
+b1000 3
+b0 /
+b1111 .
+b11 -
+b101 ,
+b0 +
+b0 *
+b11 )
+b101 (
+b0 '
+b0 &
+0"
+b1000 !
+$end
+#1000
+b10 !
+b10 3
+b1 '
+b1 +
+#2000

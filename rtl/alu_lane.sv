@@ -11,7 +11,9 @@
 import simd_defs::*;
 
 module alu_lane #(
-    parameter DATA_WIDTH = simd_defs::DATA_WIDTH
+    parameter DATA_WIDTH = simd_defs::DATA_WIDTH,
+    parameter IMM_W      = simd_defs::IMM_W,
+    parameter OPCODE_W   = simd_defs::OPCODE_W
 )(
     input  logic [OPCODE_W-1:0]    opcode,
     input  logic [DATA_WIDTH-1:0]  src_a,      // vsrc0 data for this lane

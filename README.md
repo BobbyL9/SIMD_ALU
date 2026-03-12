@@ -61,13 +61,13 @@ We are building an **8-lane, 32-bit** SIMD vector ALU — a scaled-down model of
 
 ### Key Concepts
 
-| Concept | AMD Term | Our Implementation |
-|---------|----------|--------------------|
-| Thread group | Wavefront (wave64/wave32) | 8-wide vector |
-| Per-thread ALU | SIMD Lane | `alu_lane` module |
-| Thread mask | EXEC mask | `lane_mask_unit` |
+| Concept                  | AMD Term                                 | Our Implementation     |
+| ------------------------ | ---------------------------------------- | ---------------------- |
+| Thread group             | Wavefront (wave64/wave32)                | 8-wide vector          |
+| Per-thread ALU           | SIMD Lane                                | `alu_lane` module      |
+| Thread mask              | EXEC mask                                | `lane_mask_unit`       |
 | Thread-private registers | VGPRs (Vector General Purpose Registers) | `vector_register_file` |
-| Instruction dispatch | Instruction scheduler | `instruction_decoder` |
+| Instruction dispatch     | Instruction scheduler                    | `instruction_decoder`  |
 
 ---
 
@@ -93,29 +93,29 @@ We define a simple but representative ALU instruction set modeled after AMD's Ve
 
 ### Supported Operations
 
-| Opcode | Mnemonic | Operation | Description |
-|--------|----------|-----------|-------------|
-| 5'h00 | V_ADD | vdst = vsrc0 + vsrc1 | Integer add |
-| 5'h01 | V_SUB | vdst = vsrc0 - vsrc1 | Integer subtract |
-| 5'h02 | V_MUL_LO | vdst = (vsrc0 * vsrc1)[31:0] | Multiply low 32 bits |
-| 5'h03 | V_MUL_HI | vdst = (vsrc0 * vsrc1)[63:32] | Multiply high 32 bits |
-| 5'h04 | V_AND | vdst = vsrc0 & vsrc1 | Bitwise AND |
-| 5'h05 | V_OR | vdst = vsrc0 \| vsrc1 | Bitwise OR |
-| 5'h06 | V_XOR | vdst = vsrc0 ^ vsrc1 | Bitwise XOR |
-| 5'h07 | V_NOT | vdst = ~vsrc0 | Bitwise NOT |
-| 5'h08 | V_SHL | vdst = vsrc0 << vsrc1[4:0] | Shift left |
-| 5'h09 | V_SHR | vdst = vsrc0 >> vsrc1[4:0] | Logical shift right |
-| 5'h0A | V_SRA | vdst = vsrc0 >>> vsrc1[4:0] | Arithmetic shift right |
-| 5'h0B | V_MIN | vdst = min(vsrc0, vsrc1) | Signed minimum |
-| 5'h0C | V_MAX | vdst = max(vsrc0, vsrc1) | Signed maximum |
-| 5'h0D | V_ABS | vdst = abs(vsrc0) | Absolute value |
-| 5'h0E | V_MOV | vdst = vsrc0 | Move (copy) |
-| 5'h0F | V_CMP_EQ | exec_mask update | Compare equal |
-| 5'h10 | V_CMP_GT | exec_mask update | Compare greater than |
-| 5'h11 | V_CMP_LT | exec_mask update | Compare less than |
-| 5'h12 | V_MOV_IMM | vdst = sign_ext(imm) | Move immediate |
-| 5'h13 | V_ADD_IMM | vdst = vsrc0 + sign_ext(imm) | Add immediate |
-| 5'h14 | V_NOP | — | No operation |
+| Opcode | Mnemonic  | Operation                      | Description            |
+| ------ | --------- | ------------------------------ | ---------------------- |
+| 5'h00  | V_ADD     | vdst = vsrc0 + vsrc1           | Integer add            |
+| 5'h01  | V_SUB     | vdst = vsrc0 - vsrc1           | Integer subtract       |
+| 5'h02  | V_MUL_LO  | vdst = (vsrc0 \* vsrc1)[31:0]  | Multiply low 32 bits   |
+| 5'h03  | V_MUL_HI  | vdst = (vsrc0 \* vsrc1)[63:32] | Multiply high 32 bits  |
+| 5'h04  | V_AND     | vdst = vsrc0 & vsrc1           | Bitwise AND            |
+| 5'h05  | V_OR      | vdst = vsrc0 \| vsrc1          | Bitwise OR             |
+| 5'h06  | V_XOR     | vdst = vsrc0 ^ vsrc1           | Bitwise XOR            |
+| 5'h07  | V_NOT     | vdst = ~vsrc0                  | Bitwise NOT            |
+| 5'h08  | V_SHL     | vdst = vsrc0 << vsrc1[4:0]     | Shift left             |
+| 5'h09  | V_SHR     | vdst = vsrc0 >> vsrc1[4:0]     | Logical shift right    |
+| 5'h0A  | V_SRA     | vdst = vsrc0 >>> vsrc1[4:0]    | Arithmetic shift right |
+| 5'h0B  | V_MIN     | vdst = min(vsrc0, vsrc1)       | Signed minimum         |
+| 5'h0C  | V_MAX     | vdst = max(vsrc0, vsrc1)       | Signed maximum         |
+| 5'h0D  | V_ABS     | vdst = abs(vsrc0)              | Absolute value         |
+| 5'h0E  | V_MOV     | vdst = vsrc0                   | Move (copy)            |
+| 5'h0F  | V_CMP_EQ  | exec_mask update               | Compare equal          |
+| 5'h10  | V_CMP_GT  | exec_mask update               | Compare greater than   |
+| 5'h11  | V_CMP_LT  | exec_mask update               | Compare less than      |
+| 5'h12  | V_MOV_IMM | vdst = sign_ext(imm)           | Move immediate         |
+| 5'h13  | V_ADD_IMM | vdst = vsrc0 + sign_ext(imm)   | Add immediate          |
+| 5'h14  | V_NOP     | —                              | No operation           |
 
 ### Why These Instructions?
 
@@ -134,7 +134,7 @@ We define a simple but representative ALU instruction set modeled after AMD's Ve
 In AMD GPUs, **Vector General Purpose Registers (VGPRs)** are the per-lane private registers. Each "register" is actually a vector — one 32-bit value per lane.
 
 ```
-         Lane 0    Lane 1    Lane 2    Lane 3    Lane 4    Lane 5    Lane 6    Lane 7
+        Lane 0     Lane 1     Lane 2     Lane 3     Lane 4     Lane 5     Lane 6     Lane 7
 v0    [ 0x0001 ] [ 0x0002 ] [ 0x0003 ] [ 0x0004 ] [ 0x0005 ] [ 0x0006 ] [ 0x0007 ] [ 0x0008 ]
 v1    [ 0x000A ] [ 0x000B ] [ 0x000C ] [ 0x000D ] [ 0x000E ] [ 0x000F ] [ 0x0010 ] [ 0x0011 ]
 v2    [  ....  ] [  ....  ] [  ....  ] [  ....  ] [  ....  ] [  ....  ] [  ....  ] [  ....  ]
@@ -144,14 +144,14 @@ v31   [  ....  ] [  ....  ] [  ....  ] [  ....  ] [  ....  ] [  ....  ] [  .... 
 
 ### Our Register File Design
 
-| Parameter | Value | Notes |
-|-----------|-------|-------|
-| NUM_REGS | 32 | 5-bit address space |
-| DATA_WIDTH | 32 | 32-bit per lane |
-| NUM_LANES | 8 | 8 lanes wide |
-| Read ports | 2 | Two source operands (vsrc0, vsrc1) |
-| Write ports | 1 | One destination (vdst) |
-| Total storage | 32 × 8 × 32 = 8192 bits = 1 KB | Fits in FPGA block RAM |
+| Parameter     | Value                          | Notes                              |
+| ------------- | ------------------------------ | ---------------------------------- |
+| NUM_REGS      | 32                             | 5-bit address space                |
+| DATA_WIDTH    | 32                             | 32-bit per lane                    |
+| NUM_LANES     | 8                              | 8 lanes wide                       |
+| Read ports    | 2                              | Two source operands (vsrc0, vsrc1) |
+| Write ports   | 1                              | One destination (vdst)             |
+| Total storage | 32 × 8 × 32 = 8192 bits = 1 KB | Fits in FPGA block RAM             |
 
 ### Read/Write Behavior
 
@@ -177,6 +177,7 @@ if (thread_id > 3) {
 ```
 
 The GPU handles this by:
+
 1. **Evaluating the condition** on all lanes → produces a mask
 2. **Setting the EXEC mask** to enable only the "true" lanes
 3. Executing the `if` body
@@ -203,11 +204,11 @@ Lane 7 (active): v2[7] = v0[7] + v1[7]  ← executed
 
 ### Mask Operations
 
-| Operation | Description |
-|-----------|-------------|
-| V_CMP_* | Comparison instructions set exec_mask based on per-lane compare results |
+| Operation         | Description                                                                |
+| ----------------- | -------------------------------------------------------------------------- |
+| V*CMP*\*          | Comparison instructions set exec_mask based on per-lane compare results    |
 | Mask save/restore | Push/pop mask for nested control flow (stored in a mask stack or register) |
-| Full mask | All 1s — all lanes active (default state) |
+| Full mask         | All 1s — all lanes active (default state)                                  |
 
 ---
 
@@ -235,40 +236,40 @@ Lane 7 (active): v2[7] = v0[7] + v1[7]  ← executed
 ### Data Flow Detail
 
 ```
-                    instruction [31:0]
-                          │
-                    ┌─────▼─────┐
-                    │ INSTRUCTION│
-                    │  DECODER   │
-                    └─────┬─────┘
-                          │
-            ┌─────────────┼─────────────┐
-            │             │             │
-      ┌─────▼────┐  ┌────▼────┐  ┌────▼─────┐
-      │ opcode   │  │ reg     │  │ immediate│
-      │ [4:0]    │  │ addrs   │  │ [11:0]   │
-      └─────┬────┘  └────┬────┘  └────┬─────┘
-            │             │             │
-            │       ┌─────▼─────┐       │
-            │       │  VECTOR   │       │
-            │       │ REGISTER  │       │
-            │       │   FILE    │       │
+                instruction [31:0]
+                         │
+                   ┌─────▼─────┐
+                   │INSTRUCTION│
+                   │ DECODER   │
+                   └─────┬─────┘
+                         │
+            ┌────────────┼─────────────┐
+            │            │             │
+      ┌─────▼────┐  ┌────▼────┐  ┌─────▼─────┐
+      │ opcode   │  │ reg     │  │ immediate │
+      │ [4:0]    │  │ addrs   │  │ [11:0]    │
+      └─────┬────┘  └────┬────┘  └─────┬─────┘
+            │            │             │
+            │       ┌─────▼────┐       │
+            │       │  VECTOR  │       │
+            │       │ REGISTER │       │
+            │       │   FILE   │       │
             │       └──┬────┬──┘       │
             │     srcA │    │ srcB     │
             │    [8×32]│    │[8×32]    │
             │          │    │          │
     ┌───────▼──────────▼────▼──────────▼──────┐
-    │            SIMD ALU (8 lanes)            │
-    │                                          │
+    │            SIMD ALU (8 lanes)           │
+    │                                         │
     │  ┌──────┐┌──────┐┌──────┐    ┌──────┐   │
     │  │Lane 0││Lane 1││Lane 2│....│Lane 7│   │
     │  └──┬───┘└──┬───┘└──┬───┘    └──┬───┘   │
-    │     │       │       │           │        │
-    └─────┼───────┼───────┼───────────┼────────┘
+    │     │       │       │           │       │
+    └─────┼───────┼───────┼───────────┼───────┘
           │       │       │           │
     ┌─────▼───────▼───────▼───────────▼────────┐
-    │           LANE MASK UNIT                  │
-    │     exec_mask gates write-back            │
+    │           LANE MASK UNIT                 │
+    │     exec_mask gates write-back           │
     └─────────────────┬────────────────────────┘
                       │
                 ┌─────▼─────┐
@@ -348,23 +349,23 @@ parameter INSTR_W     = 32;    // Total instruction width
 
 Our design uses a **3-stage pipeline** (optionally 4 with a dedicated fetch stage):
 
-| Stage | Name | Action |
-|-------|------|--------|
-| 1 | **Decode (ID)** | Decode instruction, read operands from VRF |
-| 2 | **Execute (EX)** | All 8 ALU lanes compute in parallel |
-| 3 | **Writeback (WB)** | Write results back to VRF (masked by exec_mask) |
+| Stage | Name               | Action                                          |
+| ----- | ------------------ | ----------------------------------------------- |
+| 1     | **Decode (ID)**    | Decode instruction, read operands from VRF      |
+| 2     | **Execute (EX)**   | All 8 ALU lanes compute in parallel             |
+| 3     | **Writeback (WB)** | Write results back to VRF (masked by exec_mask) |
 
 ### Pipeline Timing
 
 ```
 Cycle:    1       2       3       4       5       6
-        ┌──────┐
+        ┌──────┐──────┐──────┐
 Instr 0 │  ID  │  EX  │  WB  │
         └──────┘──────┘──────┘
-                ┌──────┐
+                ┌──────┐──────┐──────┐
 Instr 1         │  ID  │  EX  │  WB  │
                 └──────┘──────┘──────┘
-                        ┌──────┐
+                        ┌──────┐──────┐──────┐
 Instr 2                 │  ID  │  EX  │  WB  │
                         └──────┘──────┘──────┘
 ```
@@ -374,11 +375,11 @@ Instr 2                 │  ID  │  EX  │  WB  │
 
 ### Hazard Handling
 
-| Hazard | Solution |
-|--------|----------|
-| **RAW** (read-after-write) | Result forwarding from WB → ID, or pipeline stall |
-| **Structural** | Single-issue, so no resource conflicts |
-| **Control** | EXEC mask changes take effect next cycle (1-cycle bubble) |
+| Hazard                     | Solution                                                  |
+| -------------------------- | --------------------------------------------------------- |
+| **RAW** (read-after-write) | Result forwarding from WB → ID, or pipeline stall         |
+| **Structural**             | Single-issue, so no resource conflicts                    |
+| **Control**                | EXEC mask changes take effect next cycle (1-cycle bubble) |
 
 For a first implementation, a simple **stall on hazard** approach is fine. Forwarding can be added as an optimization.
 
@@ -403,15 +404,15 @@ simd_core (TOP)
 
 ### Module Descriptions
 
-| Module | File | Purpose |
-|--------|------|---------|
-| `simd_core` | `rtl/simd_core.sv` | Top-level: connects all modules, manages pipeline registers |
-| `instruction_decoder` | `rtl/instruction_decoder.sv` | Decodes 32-bit instruction into opcode, register addresses, immediate |
-| `vector_register_file` | `rtl/vector_register_file.sv` | 2R1W register file, 32 regs × 8 lanes × 32 bits |
-| `simd_alu` | `rtl/simd_alu.sv` | Instantiates NUM_LANES `alu_lane` modules, fans out data |
-| `alu_lane` | `rtl/alu_lane.sv` | Single 32-bit ALU: add, sub, mul, shift, logic, compare |
-| `lane_mask_unit` | `rtl/lane_mask_unit.sv` | Manages EXEC mask: set from compares, save/restore |
-| `pipeline_control` | `rtl/pipeline_control.sv` | Stall logic, hazard detection, valid bits |
+| Module                 | File                          | Purpose                                                               |
+| ---------------------- | ----------------------------- | --------------------------------------------------------------------- |
+| `simd_core`            | `rtl/simd_core.sv`            | Top-level: connects all modules, manages pipeline registers           |
+| `instruction_decoder`  | `rtl/instruction_decoder.sv`  | Decodes 32-bit instruction into opcode, register addresses, immediate |
+| `vector_register_file` | `rtl/vector_register_file.sv` | 2R1W register file, 32 regs × 8 lanes × 32 bits                       |
+| `simd_alu`             | `rtl/simd_alu.sv`             | Instantiates NUM_LANES `alu_lane` modules, fans out data              |
+| `alu_lane`             | `rtl/alu_lane.sv`             | Single 32-bit ALU: add, sub, mul, shift, logic, compare               |
+| `lane_mask_unit`       | `rtl/lane_mask_unit.sv`       | Manages EXEC mask: set from compares, save/restore                    |
+| `pipeline_control`     | `rtl/pipeline_control.sv`     | Stall logic, hazard detection, valid bits                             |
 
 ### Suggested Build Order
 
@@ -457,6 +458,7 @@ simd_core (TOP)
 ### Self-Checking Testbench
 
 The testbench should:
+
 - Automatically compare expected vs actual results
 - Print PASS/FAIL for each test
 - Use `$display` / `$error` for logging
@@ -466,12 +468,12 @@ The testbench should:
 
 ## 11. Target Metrics
 
-| Metric | Target | How to Achieve |
-|--------|--------|----------------|
-| **Fmax** | ≥ 150 MHz | Pipeline registers between stages; keep combinational paths short |
-| **LUT usage** | ≤ 3000 | 8 lanes × ~300 LUTs/lane is in budget; avoid unnecessary muxing |
-| **DSP usage** | ≤ 8 | One DSP48 per lane for multiply; 8 lanes = 8 DSPs |
-| **Throughput** | 8 ops/cycle | 8 lanes × 1 instruction/cycle = 8 operations per cycle |
+| Metric         | Target      | How to Achieve                                                    |
+| -------------- | ----------- | ----------------------------------------------------------------- |
+| **Fmax**       | ≥ 150 MHz   | Pipeline registers between stages; keep combinational paths short |
+| **LUT usage**  | ≤ 3000      | 8 lanes × ~300 LUTs/lane is in budget; avoid unnecessary muxing   |
+| **DSP usage**  | ≤ 8         | One DSP48 per lane for multiply; 8 lanes = 8 DSPs                 |
+| **Throughput** | 8 ops/cycle | 8 lanes × 1 instruction/cycle = 8 operations per cycle            |
 
 ### FPGA Resource Notes
 
@@ -531,27 +533,32 @@ report_timing_summary
 ## 13. Project Roadmap
 
 ### Phase 1: Foundation (Start Here)
+
 - [ ] Implement `alu_lane.sv` — get a single lane working with all opcodes
 - [ ] Write a unit testbench for `alu_lane`
 - [ ] Implement `instruction_decoder.sv`
 
 ### Phase 2: Vector Infrastructure
+
 - [ ] Implement `vector_register_file.sv` with masked writes
 - [ ] Implement `lane_mask_unit.sv`
 - [ ] Unit test both modules
 
 ### Phase 3: SIMD Integration
+
 - [ ] Implement `simd_alu.sv` (instantiate 8 lanes)
 - [ ] Implement `simd_core.sv` (wire everything together, add pipeline regs)
 - [ ] Implement `pipeline_control.sv` for hazard detection
 
 ### Phase 4: Verification
+
 - [ ] Write comprehensive `simd_core_tb.sv`
 - [ ] Test all opcodes
 - [ ] Test exec mask behavior (compare → mask → execute → restore)
 - [ ] Test pipeline behavior (back-to-back instructions, hazards)
 
 ### Phase 5: Optimization
+
 - [ ] Synthesize and check timing/area
 - [ ] Add result forwarding if needed for Fmax
 - [ ] Tune DSP inference for multiplies
@@ -584,4 +591,6 @@ SIMD_ALU/
 - [AMD GCN Architecture Whitepaper](https://www.amd.com/system/files/documents/GCN_Architecture_whitepaper.pdf)
 - [AMD RDNA Architecture Overview](https://www.amd.com/en/technologies/rdna)
 - [AMD ISA Documentation (GCN3)](https://developer.amd.com/wp-content/resources/Vega_Shader_ISA_28July2017.pdf)
-- Hennessy & Patterson, *Computer Architecture: A Quantitative Approach* — Chapter on Data-Level Parallelism
+- Hennessy & Patterson, _Computer Architecture: A Quantitative Approach_ — Chapter on Data-Level Parallelism
+
+Created with the assistance of Claude Opus 4.6 by Anthropic.
